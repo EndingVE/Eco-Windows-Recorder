@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Eco</title>
+<link rel="stylesheet" href="styles.css">
+<script src="boot.js"></script>
+<script src="mock-tauri.js"></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<div class="app" id="app" data-status="idle">
+
+  <header class="titlebar" data-tauri-drag-region>
+    <div class="brand" data-tauri-drag-region>
+      <span class="ico logo" data-icon="logo" data-tauri-drag-region></span>
+      <span class="brand-name" data-tauri-drag-region>Eco</span>
+      <span class="status-dot" id="statusDot" role="img" aria-label="Inactivo" data-tauri-drag-region></span>
+    </div>
+    <div class="win-controls">
+      <button class="win-btn" id="btnMin" type="button" aria-label="Minimizar"><span class="ico" data-icon="min"></span></button>
+      <button class="win-btn close" id="btnClose" type="button" aria-label="Cerrar"><span class="ico" data-icon="close"></span></button>
+    </div>
+  </header>
+
+  <nav class="nav" aria-label="Navegación principal">
+    <div id="tabs"></div>
+    <button class="icon-btn bordered" id="btnSettings" type="button" aria-label="Ajustes" aria-pressed="false" data-tip="Ajustes"><span class="ico" data-icon="gear"></span></button>
+  </nav>
+
+  <main class="views">
+
+    <section class="view" id="view-record" role="tabpanel" aria-labelledby="tab-record">
+      <div class="stage" id="stage">
+        <div class="status-line" id="statusLine"><span class="dot"></span><span id="statusText">Listo para grabar</span></div>
+        <div class="timer" id="timer" role="timer" aria-label="Tiempo grabado"><span id="tMain">00:00</span><span class="dec" id="tDec">.0</span></div>
+        <div class="rec-row">
+          <span></span>
+          <div class="rec-wrap" id="recWrap">
+            <span class="ring" id="ring" aria-hidden="true"></span>
+            <button class="rec-btn" id="btnRec" type="button" aria-label="Iniciar grabación"><span class="rec-core"></span></button>
+          </div>
+          <div class="pause-wrap" id="pauseWrap">
+            <button class="pause-btn is-disabled" id="btnPause" type="button" aria-label="Pausar" aria-disabled="true"><span class="ico" data-icon="pause" id="pauseIco"></span></button>
+          </div>
+        </div>
+      </div>
+      <div class="sources" id="sources"></div>
+      <div class="mode">
+        <div id="modeSeg"></div>
+        <p class="help" id="modeHelp" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="view" id="view-recordings" role="tabpanel" aria-labelledby="tab-recordings">
+      <div class="toolbar" id="recToolbar">
+        <span class="count" id="recCount"></span>
+        <button class="btn ghost" id="btnOpenDir2" type="button"><span class="ico" data-icon="folder"></span>Abrir carpeta</button>
+      </div>
+      <div class="rec-list" id="recList"></div>
+      <div class="empty" id="recEmpty">
+        <span class="art" data-icon="empty"></span>
+        <h3>Aún no hay grabaciones</h3>
+        <p>Tus sesiones aparecerán aquí en cuanto grabes por primera vez.</p>
+        <button class="btn" id="btnGoRecord" type="button">Ir a Grabar</button>
+      </div>
+    </section>
+
+    <section class="view" id="view-settings" aria-labelledby="settingsTitle">
+      <h2 class="view-title" id="settingsTitle">Ajustes</h2>
+      <div class="set-group">
+        <div>
+          <div class="set-label">Carpeta de salida</div>
+          <div class="set-card">
+            <div class="path-box"><span class="ico" data-icon="folder"></span><span class="p" id="outPath"></span></div>
+            <div class="btn-row">
+              <button class="btn" id="btnChoose" type="button">Cambiar…</button>
+              <button class="btn" id="btnOpenDir" type="button">Abrir carpeta</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="set-label">Formato de audio</div>
+          <div class="set-card"><div id="fmtSeg"></div></div>
+        </div>
+        <div>
+          <div class="set-label">Niveles</div>
+          <div class="set-card">
+            <div class="set-row">
+              <div><div class="t" id="lblMonitor">Mostrar niveles sin grabar</div><div class="d">Vigila el audio en vivo mientras estás en reposo.</div></div>
+              <button class="switch" id="swMonitor" type="button" role="switch" aria-checked="true" aria-labelledby="lblMonitor"></button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="set-label">Audio</div>
+          <div class="set-card">
+            <div class="set-row">
+              <div><div class="t" id="lblAgcSet">Voz automática</div><div class="d">Nivela tu voz hacia un volumen parejo sin amplificar el silencio ni el ruido de fondo.</div></div>
+              <button class="switch" id="swAgc" type="button" role="switch" aria-checked="true" aria-labelledby="lblAgcSet"></button>
+            </div>
+            <div class="set-row">
+              <div><div class="t" id="lblDuck">Prioridad de voz en la mezcla</div><div class="d">Baja unos 8 dB el audio del sistema mientras hablas. Solo afecta a la mezcla.</div></div>
+              <button class="switch" id="swDuck" type="button" role="switch" aria-checked="true" aria-labelledby="lblDuck"></button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="set-label">Tema</div>
+          <div class="set-card"><div id="themeSeg"></div></div>
+        </div>
+        <div>
+          <div class="set-label">Ventana y bandeja</div>
+          <div class="set-card">
+            <div class="set-row">
+              <div><div class="t" id="lblCloseTray">Cerrar a la bandeja</div><div class="d">Al cerrar la ventana, Eco sigue en la bandeja junto al reloj.</div></div>
+              <button class="switch" id="swCloseTray" type="button" role="switch" aria-checked="true" aria-labelledby="lblCloseTray"></button>
+            </div>
+            <div class="set-row">
+              <div><div class="t" id="lblAutostart">Iniciar con Windows</div><div class="d">Arranca en la bandeja al iniciar sesión.</div></div>
+              <button class="switch" id="swAutostart" type="button" role="switch" aria-checked="false" aria-labelledby="lblAutostart"></button>
+            </div>
+            <div class="set-row">
+              <div><div class="t" id="lblPill">Píldora flotante al grabar</div><div class="d">Un temporizador pequeño siempre visible mientras grabas.</div></div>
+              <button class="switch" id="swPill" type="button" role="switch" aria-checked="false" aria-labelledby="lblPill"></button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="set-label">Atajos de teclado</div>
+          <div class="set-card">
+            <div class="shortcuts" id="shortcuts">
+              <div class="sc-row" id="hkRow-toggle"><div class="sc-lbl">Iniciar / detener<div class="sub">En cualquier aplicación</div><div class="hk-busy" hidden><span class="dot"></span>Ocupado por otra app</div></div><div class="sc-ctl" data-hk="toggle"></div></div>
+              <div class="sc-row" id="hkRow-pause"><div class="sc-lbl">Pausar / reanudar<div class="sub">En cualquier aplicación</div><div class="hk-busy" hidden><span class="dot"></span>Ocupado por otra app</div></div><div class="sc-ctl" data-hk="pause"></div></div>
+              <div class="sc-row"><div>Iniciar / detener<div class="sub">Dentro de la ventana</div></div><div class="sc-keys"><kbd>Espacio</kbd></div></div>
+              <div class="sc-row"><div>Pausar / reanudar<div class="sub">Dentro de la ventana</div></div><div class="sc-keys"><kbd>P</kbd></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+  <div id="modalRoot"></div>
+  <div class="tip" id="tip" role="tooltip" hidden></div>
+</div>
+</body>
+</html>
