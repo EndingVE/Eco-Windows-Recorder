@@ -87,3 +87,7 @@ Los scripts de `tools/ui-tests/` son opcionales. Usan Edge instalado (se puede i
 ## Licencia
 
 [MIT](LICENSE)
+
+## Autor
+
+Desarrollado por [Stefano Aracena](https://aracena.dev) — [Servicios de Ingeniería e IA](https://aracena.dev/servicios/).
